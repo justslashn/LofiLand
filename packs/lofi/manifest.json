@@ -6,8 +6,7 @@
     "drums_loop_04.ogg",
     "drums_loop_05.ogg",
     "drums_loop_06.ogg",
-    "drums_loop_07.ogg",
-    "drums_loop_08.ogg"
+    "drums_loop_07.ogg"
   ],
   "bass": [
     "bass_loop_01.ogg",
@@ -20,7 +19,6 @@
   ],
   "melody": [
     "melody_loop_01.ogg",
-    "melody_loop_02.ogg",
     "melody_loop_03.ogg"
   ]
 }

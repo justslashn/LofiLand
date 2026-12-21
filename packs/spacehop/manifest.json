@@ -1,34 +1,24 @@
 {
   "drums": [
     "drums_loop_01.ogg",
-    "drums_loop_02.ogg",
     "drums_loop_03.ogg",
-    "drums_loop_04.ogg",
     "drums_loop_05.ogg",
-    "drums_loop_06.ogg",
     "drums_loop_07.ogg",
-    "drums_loop_08.ogg",
     "drums_loop_09.ogg",
-    "drums_loop_10.ogg",
     "drums_loop_11.ogg",
-    "drums_loop_12.ogg",
-    "drums_loop_13.ogg",
-    "drums_loop_14.ogg",
-    "drums_loop_15.ogg",
-    "drums_loop_16.ogg",
-    "drums_loop_17.ogg"
+    "drums_loop_13.ogg"
   ],
   "bass": [
     "bass_loop_01.ogg",
-    "bass_loop_02.ogg",
-    "bass_loop_03.ogg",
-    "bass_loop_04.ogg"
+    "bass_loop_05.ogg",
+    "bass_loop_06.ogg",
+    "bass_loop_07.ogg",
+    "bass_loop_08.ogg"
   ],
   "chords": [
     "chords_loop_01.ogg",
     "chords_loop_02.ogg",
     "chords_loop_03.ogg",
-    "chords_loop_04.ogg",
     "chords_loop_05.ogg",
     "chords_loop_06.ogg"
   ],

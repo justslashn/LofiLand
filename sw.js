@@ -9,10 +9,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const names = await caches.keys();
-    await Promise.all(
-      names.filter((n) => n !== CACHE_VERSION).map((n) => caches.delete(n))
-    );
+    // Other projects on the same origin own their own caches.
     await self.clients.claim();
   })());
 });
@@ -30,7 +27,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isManifestRequest(url) || isDocumentRequest(request, url)) {
-    event.respondWith(staleWhileRevalidate(request));
+    event.respondWith(networkFirst(request));
     return;
   }
 });
@@ -50,25 +47,15 @@ function isAudioRequest(url) {
   return AUDIO_EXTS.some((ext) => url.pathname.endsWith(ext));
 }
 
-async function staleWhileRevalidate(request) {
+async function networkFirst(request) {
   const cache = await caches.open(CACHE_VERSION);
-  const cached = await cache.match(request);
-
-  const networkPromise = fetch(request)
-    .then((response) => cacheResponse(cache, request, response))
-    .catch(() => null);
-
-  if (cached) {
-    // Update in background.
-    if (networkPromise) {
-      networkPromise.catch(() => {});
-    }
-    return cached;
+  try {
+    const response = await fetch(request);
+    if (response.status < 500) return cacheResponse(cache, request, response);
+    return (await cache.match(request)) || response;
+  } catch {
+    return (await cache.match(request)) || new Response('Offline', { status: 503 });
   }
-
-  const networkResponse = await networkPromise;
-  if (networkResponse) return networkResponse;
-  return new Response('Offline', { status: 503, statusText: 'Offline' });
 }
 
 async function handleAudioRequest(event) {
@@ -130,7 +117,7 @@ async function withinSizeLimit(response) {
 }
 
 async function enforceAudioLimit(cache) {
-  const keys = await cache.keys();
+  const keys = (await cache.keys()).filter(key => isAudioRequest(new URL(key.url)));
   if (keys.length <= MAX_AUDIO_ENTRIES) return;
   const excess = keys.length - MAX_AUDIO_ENTRIES;
   for (let i = 0; i < excess; i++) {

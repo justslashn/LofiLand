@@ -20,6 +20,8 @@
     *{ box-sizing:border-box; }
     body{
       margin:0;
+      min-height:100vh;
+      display:flow-root;
       background: radial-gradient(1200px 700px at 35% 20%, rgba(103,217,255,.08), transparent 60%),
                   radial-gradient(900px 600px at 80% 75%, rgba(176,107,255,.08), transparent 55%),
                   var(--bg);
@@ -32,7 +34,8 @@
       margin: 28px auto;
       padding: 18px;
       display:grid;
-      grid-template-columns: 1.6fr 1fr;
+      grid-template-columns: minmax(0,1.6fr) minmax(350px,1fr);
+      align-items:start;
       gap: 16px;
     }
     .frame{
@@ -45,7 +48,7 @@
       position:relative;
     }
     .scene{
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 720 / 544;
       display:flex;
       align-items:center;
       justify-content:center;
@@ -68,9 +71,8 @@
 
     .row{
       display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      padding: 14px;
+      gap: 12px;
+      padding: 12px;
     }
     .panel{
       background: var(--panel2);
@@ -87,15 +89,14 @@
     }
     .btns{
       display:grid;
-      grid-template-columns: 1fr;
-      gap:10px;
-      margin-bottom: 10px;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      gap:6px;
     }
     button, select{
       background: rgba(103,217,255,.08);
       border: 1px solid var(--line);
       color: var(--ink);
-      padding: 10px 12px;
+      padding: 10px 3px;
       border-radius: 12px;
       cursor:pointer;
       font-family: var(--mono);
@@ -112,28 +113,31 @@
       gap:10px;
       font-size: 12px;
     }
-    input[type="range"]{ width:100%; }
+    input[type="range"]{ width:100%; min-width:0; margin:0; accent-color:#78d6ef; }
     input[type="checkbox"]{ width:44px; height:24px; accent-color: rgba(103,217,255,.85); }
     .control .val{
       text-align:right;
       color: var(--muted);
     }
     .wave{
-      height: 90px;
-      padding: 14px;
+      height: 68px;
       border-top: 1px solid var(--line);
       background: rgba(0,0,0,.12);
     }
-    .footer{
-      grid-column: 1 / -1;
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap:16px;
-    }
-    .hint{
+    .wave canvas{ width:100%; height:100%; display:block; }
+    #status{
       color: var(--muted);
       font-size: 12px;
-      line-height: 1.4;
+      flex:2;
+      overflow-wrap:anywhere;
+    }
+    .btns + h3{ margin-top:16px; }
+    @media (max-width:800px){
+      .app{ grid-template-columns:minmax(0,1fr); margin:0 auto; padding:10px; gap:10px; }
+      .row{ padding:8px; gap:8px; }
+      .control{ grid-template-columns:100px minmax(0,1fr) 34px; gap:6px; min-height:26px; }
+      .btns button{ font-size:11px; }
+      .wave{ height:44px; }
     }
 
     /* ===== Transport (icon buttons) ===== */
@@ -142,7 +146,7 @@
       gap: 10px;
       align-items:center;
       justify-content: space-between;
-      margin: 10px 0 8px 0;
+      margin: 12px 14px 14px;
     }
     .iconbtn{
       flex: 1 1 0;
@@ -190,6 +194,24 @@
         <canvas id="wave" width="1200" height="90"></canvas>
       </div>
 
+      <div class="transport">
+        <div id="status" role="status">Idle</div>
+        <button id="play" class="iconbtn play" aria-label="Play">
+          <svg viewBox="0 0 24 24"><path d="M9 7.5v9l8-4.5Z" fill="currentColor"/></svg>
+        </button>
+        <button id="pause" class="iconbtn stop" aria-label="Stop">
+          <svg viewBox="0 0 24 24"><path d="M8 8h8v8H8Z" fill="currentColor"/></svg>
+        </button>
+        <button id="shuffle" class="iconbtn shuffle" aria-label="Shuffle">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M16 4h4v4M20 4l-5 5c-.7.7-1.6 1-2.6 1H4M4 14h8.4c1 0 1.9.3 2.6 1l5 5M16 20h4v-4"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="frame">
       <div class="row">
         <div class="panel">
           <h3>Scene Select</h3>
@@ -205,23 +227,6 @@
             <button data-pack="spacehop">space-hop</button>
             <button data-pack="lofi">lofi</button>
           </div>
-
-          <div class="transport">
-            <button id="play" class="iconbtn play" aria-label="Play">
-              <svg viewBox="0 0 24 24"><path d="M9 7.5v9l8-4.5Z" fill="currentColor"/></svg>
-            </button>
-            <button id="pause" class="iconbtn stop" aria-label="Stop">
-              <svg viewBox="0 0 24 24"><path d="M8 8h8v8H8Z" fill="currentColor"/></svg>
-            </button>
-            <button id="shuffle" class="iconbtn shuffle" aria-label="Shuffle">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path d="M16 4h4v4M20 4l-5 5c-.7.7-1.6 1-2.6 1H4M4 14h8.4c1 0 1.9.3 2.6 1l5 5M16 20h4v-4"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </button>
-          </div>
-
-          <div class="hint">Click Play to unlock audio. Variety gently evolves the track.</div>
         </div>
 
         <div class="panel">
@@ -241,35 +246,13 @@
 
             <div class="control"><div>Glow</div><input id="glow" type="range" min="0" max="1" step="0.01" value="0.00"/><div class="val" id="glowV">0.00</div></div>
             <div class="control"><div>Vignette</div><input id="vignette" type="range" min="0" max="1" step="0.01" value="0.00"/><div class="val" id="vignetteV">0.00</div></div>
-            <div class="control"><div>Rain</div><input id="rainOverlay" type="range" min="0" max="1" step="0.01" value="0.00"/><div class="val" id="rainOverlayV">0.00</div></div>
-            <div class="control"><div>Ripple</div><input id="ripple" type="range" min="0" max="1" step="0.01" value="0.00"/><div class="val" id="rippleV">0.00</div></div>
-            <div class="control"><div>Full Self-Dialing</div><input id="fsd" type="checkbox"/><div class="val" id="fsdV">OFF</div></div>
+            <div class="control"><div>Glitch</div><input id="glitch" type="range" min="0" max="1" step="0.01" value="0.00"/><div class="val" id="glitchV">0.00</div></div>
+            <div class="control"><div>Full Self-Dialing</div><input id="fsd" type="checkbox" aria-label="Full Self-Dialing"/><div class="val" id="fsdV">OFF</div></div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="frame">
-      <div class="panel" style="margin:14px;">
-        <h3>Status</h3>
-        <div class="hint" id="status">Idle.</div>
-      </div>
-    </div>
-
-    <div class="footer">
-      <div class="panel">
-        <h3>Notes</h3>
-        <div class="hint">
-          Variety controls autonomous evolution. Shuffle is an intentional nudge.
-        </div>
-      </div>
-      <div class="panel">
-        <h3>Tip</h3>
-        <div class="hint">
-          Try Variety 0.25–0.45 for “alive but not restless”.
-        </div>
-      </div>
-    </div>
   </div>
 
 <script>
@@ -282,8 +265,8 @@
   const REF  = "main";
   const CDN_ASSET_BASE = `https://cdn.jsdelivr.net/gh/${USER}/${REPO}@${REF}/`;
   const LOCAL_ASSET_BASE = "./";
-  let assetBase = LOCAL_ASSET_BASE;
-  const MASTER_LEVEL = 0.9;
+  const MASTER_LEVEL = 0.43; // Headroom for four summed stems and ambience.
+  const PACK_BPM = { deepfi: 80, lofi: 80, spacehop: 110 };
   // ======================
 
   const STEMS = ["drums","bass","chords","melody"];
@@ -297,6 +280,7 @@
   function setActiveSceneButton(name){
     sceneButtons.forEach(btn => {
       btn.classList.toggle("active", btn.dataset.scene === name);
+      btn.setAttribute("aria-pressed", btn.dataset.scene === name);
     });
   }
 
@@ -315,8 +299,7 @@
     wobble: $("wobble"),
     glow: $("glow"),
     vignette: $("vignette"),
-    rainOverlay: $("rainOverlay"),
-    ripple: $("ripple"),
+    glitch: $("glitch"),
     fsd: $("fsd")
   };
 
@@ -330,8 +313,7 @@
     wobbleV: $("wobbleV"),
     glowV: $("glowV"),
     vignetteV: $("vignetteV"),
-    rainOverlayV: $("rainOverlayV"),
-    rippleV: $("rippleV"),
+    glitchV: $("glitchV"),
     fsdV: $("fsdV"),
   };
 
@@ -342,6 +324,7 @@
     "deepfi";
 
   function bindValue(el, out){
+    el.setAttribute("aria-label", el.previousElementSibling.textContent);
     const sync = () => out.textContent = Number(el.value).toFixed(2);
     el._sync = sync;
     el.addEventListener("input", sync);
@@ -356,26 +339,34 @@
   bindValue(ui.wobble, uiVals.wobbleV);
   bindValue(ui.glow, uiVals.glowV);
   bindValue(ui.vignette, uiVals.vignetteV);
-  bindValue(ui.rainOverlay, uiVals.rainOverlayV);
-  bindValue(ui.ripple, uiVals.rippleV);
+  bindValue(ui.glitch, uiVals.glitchV);
 
   function setActivePackButton(name){
     packButtons.forEach(btn => {
       btn.classList.toggle("active", btn.dataset.pack === name);
+      btn.setAttribute("aria-pressed", btn.dataset.pack === name);
     });
   }
 
+  setActivePackButton(currentPack);
+
   async function handlePackSelect(name){
+    const request = ++loadId;
     currentPack = name;
     setActivePackButton(name);
+    stopArranger();
+    stopAll();
     try {
       await ensureAudio();
       if(ac.state === "suspended") await ac.resume();
-      await loadPack(currentPack);
+      if (request !== loadId) return;
+      await loadPack(name, request);
+      if (request !== loadId) return;
       startAll();
-      try { setScene(sceneMode); } catch {}
       updateAudioFromUI();
     } catch (err) {
+      if (request !== loadId) return;
+      stopAll();
       setStatus("Error: " + err.message);
       console.error(err);
     }
@@ -393,18 +384,19 @@
   let fxRain = null, fxConv = null, fxVinyl = null;
   let filter = null;
 
-  let wobbleLFO = null, wobbleGain = null;
+  let wobbleLFO = null, wobbleGain = null, wobbleDelay = null;
 
   let analyser = null;
   let data = null;
 
   // FX buffers + sources
-  let fxBuffers = {};
+  const fxBuffers = {};
   let fxSources = {};
+  const pendingFX = new Set();
 
-  // Manifest + stem buffers
-  let manifest = {};
-  let stemFiles = { drums: [], bass: [], chords: [], melody: [] };
+  // A new pack selection or Stop invalidates all outstanding work.
+  let loadId = 0;
+  const liveStems = new Set();
   let stemBuffers = { drums: [], bass: [], chords: [], melody: [] };
 
   // Stem playback
@@ -419,7 +411,8 @@
 
   // Autonomous arranger
   let arrangerTimer = null;
-  let barsPerCheck = 4; // musical default: check every 4 bars
+  let barsPerCheck = 4;
+  let queuedUntil = 0;
 
   function setStatus(msg){ statusEl.textContent = msg; }
 
@@ -429,7 +422,14 @@
 
     master = ac.createGain();
     master.gain.value = MASTER_LEVEL;
-    master.connect(ac.destination);
+    const compressor = ac.createDynamicsCompressor();
+    compressor.threshold.value = -5;
+    compressor.knee.value = 2;
+    compressor.ratio.value = 20;
+    compressor.attack.value = 0;
+    compressor.release.value = 0.12;
+    master.connect(compressor);
+    compressor.connect(ac.destination);
 
     trackBus = ac.createGain();
     trackBus.gain.value = parseFloat(ui.trackVol.value);
@@ -458,23 +458,29 @@
     wobbleLFO.type = "sine";
     wobbleLFO.frequency.value = 0.25;
     wobbleGain.gain.value = 0.0;
+    // Modulate a short delay instead of moving the playheads off the grid.
+    wobbleDelay = ac.createDelay(0.01);
+    wobbleDelay.connect(trackBus);
+    const bias = ac.createConstantSource();
+    bias.offset.value = 1;
+    bias.connect(wobbleGain);
+    bias.start();
     wobbleLFO.connect(wobbleGain);
+    wobbleGain.connect(wobbleDelay.delayTime);
     wobbleLFO.start();
 
     setStatus("Audio ready.");
   }
 
   async function fetchWithFallback(path, loader){
-    const bases = assetBase === LOCAL_ASSET_BASE
-      ? [LOCAL_ASSET_BASE, CDN_ASSET_BASE]
-      : [assetBase, CDN_ASSET_BASE];
+    const bases = location.protocol === "file:"
+      ? [CDN_ASSET_BASE]
+      : [LOCAL_ASSET_BASE, CDN_ASSET_BASE];
 
     let lastErr = null;
     for (const base of bases) {
       try {
-        const result = await loader(base + path);
-        assetBase = base;
-        return result;
+        return await loader(base + path);
       } catch (err) {
         lastErr = err;
       }
@@ -508,6 +514,26 @@
     return src;
   }
 
+  async function startFX(key, file, destination, request){
+    if (fxSources[key] || pendingFX.has(key)) return;
+    pendingFX.add(key);
+    try {
+      fxBuffers[key] ??= loadBuffer("fx/" + file);
+      const buffer = await fxBuffers[key];
+      if (request !== loadId || !isPlaying) return;
+      const when = Math.max(playStartTime, ac.currentTime);
+      const src = makeLoopSource(buffer, destination, when);
+      fxSources[key] = src;
+      src.start(when);
+    } catch (err) {
+      if (request !== loadId) return;
+      delete fxBuffers[key];
+      console.warn("Failed to load", file, err);
+    } finally {
+      if (request === loadId) pendingFX.delete(key);
+    }
+  }
+
   function stopAll(){
     stopFSD();
     const now = ac ? ac.currentTime : 0;
@@ -519,15 +545,16 @@
       } catch {}
     }
     fxSources = {};
+    pendingFX.clear();
 
-    for (const s of Object.keys(stemActive)) {
-      const entry = stemActive[s];
-      try {
-        const stopAt = Math.max(now, entry?.src?._startTime || now);
-        entry?.src?.stop(stopAt);
-      } catch {}
+    // Include outgoing sources that still have a future crossfade scheduled.
+    for (const src of liveStems) {
+      src.stop(now);
+      src.disconnect();
     }
+    liveStems.clear();
     stemActive = {};
+    queuedUntil = 0;
 
     if (master && ac) {
       master.gain.cancelScheduledValues(ac.currentTime);
@@ -538,48 +565,80 @@
   }
 
   function nextLoopBoundaryTime(){
-    const now = ac.currentTime;
-    const elapsed = Math.max(0, now - playStartTime);
-    const n = Math.ceil(elapsed / loopDur);
-    return playStartTime + n * loopDur;
+    const period = getBarDurationSec() * barsPerCheck;
+    const n = Math.max(1, Math.ceil((ac.currentTime + 0.05 - playStartTime) / period));
+    return playStartTime + n * period;
   }
 
-  function connectWobbleToActive(){
-    try { wobbleGain.disconnect(); } catch {}
-    if (stemActive.melody?.src) wobbleGain.connect(stemActive.melody.src.playbackRate);
-    if (stemActive.chords?.src) wobbleGain.connect(stemActive.chords.src.playbackRate);
+  function prepareStem(buffer, packName, stem, file){
+    const bar = 240 / PACK_BPM[packName];
+    const bars = Math.round(buffer.duration / bar);
+    if (bars < 1 || Math.abs(buffer.duration - bars * bar) > 0.025) {
+      throw new Error("Loop does not fit " + packName + " tempo");
+    }
+    // Tame unusually loud bass variants without boosting quieter recordings.
+    let level = 1;
+    if (stem === "bass") {
+      const samples = buffer.getChannelData(0);
+      let power = 0;
+      for (const sample of samples) power += sample * sample;
+      level = Math.min(1, 0.24 / Math.sqrt(power / samples.length));
+    }
+    const hasBassLine = packName === "lofi" && file === "melody_loop_03.ogg";
+    return { buffer, bars, level, hasBassLine };
   }
 
   function startStem(stemName, variantIndex, when, fadeSeconds = 0.12){
     const bufArr = stemBuffers[stemName];
     if (!bufArr || bufArr.length === 0) return;
 
-    const buf = bufArr[variantIndex];
+    const { buffer, bars, level, hasBassLine } = bufArr[variantIndex];
+    const duration = bars * getBarDurationSec();
+    // A replacement can join halfway through an eight-bar phrase.
+    const barIndex = Math.round((when - playStartTime) / getBarDurationSec());
+    const offset = (barIndex % bars) * duration / bars;
 
     const g = ac.createGain();
     g.gain.setValueAtTime(0, when);
-    g.gain.linearRampToValueAtTime(1, when + fadeSeconds);
+    g.gain.linearRampToValueAtTime(level, when + fadeSeconds);
 
     g.connect(stemChannelGain[stemName]);
 
     const src = ac.createBufferSource();
-    src.buffer = buf;
+    src.buffer = buffer;
     src.loop = true;
+    src.loopEnd = Math.min(buffer.duration, duration);
+    if (buffer.duration < duration) src.playbackRate.value = buffer.duration / duration;
     src._startTime = when;
-    src.connect(g);
-    src.start(when);
+    // Melody 03 has its own bass part. Keep it intact when the bass stem drops out.
+    let shelf = null;
+    if (hasBassLine) {
+      shelf = ac.createBiquadFilter();
+      shelf.type = "lowshelf";
+      shelf.frequency.value = 145;
+      shelf.gain.value = arrangement.bass ? -15 : 0;
+      src.connect(shelf);
+      shelf.connect(g);
+    } else {
+      src.connect(g);
+    }
+    liveStems.add(src);
+    src.onended = () => {
+      liveStems.delete(src);
+      src.disconnect();
+      shelf?.disconnect();
+      g.disconnect();
+    };
+    src.start(when, offset * src.playbackRate.value);
 
     const old = stemActive[stemName];
     if (old?.gainNode && old?.src) {
-      old.gainNode.gain.setValueAtTime(old.gainNode.gain.value, when);
+      old.gainNode.gain.setValueAtTime(bufArr[old.variantIndex].level, when);
       old.gainNode.gain.linearRampToValueAtTime(0, when + fadeSeconds);
-      try {
-        const stopAt = Math.max(when, old.src._startTime || when);
-        old.src.stop(stopAt + 0.03);
-      } catch {}
+      old.src.stop(when + fadeSeconds);
     }
 
-    stemActive[stemName] = { src, gainNode: g, variantIndex };
+    stemActive[stemName] = { src, gainNode: g, variantIndex, shelf };
   }
 
   function pickDifferentVariantIndex(stemName){
@@ -594,106 +653,40 @@
     return next;
   }
 
-  async function loadPack(packName){
-    await ensureAudio();
-    stopArranger();
-    stopAll();
-
-    manifest = {};
-    stemFiles = { drums: [], bass: [], chords: [], melody: [] };
-    stemBuffers = { drums: [], bass: [], chords: [], melody: [] };
-    fxBuffers = {};
-
-    const loadedCounts = { drums: 0, bass: 0, chords: 0, melody: 0 };
-    const totals = { drums: 0, bass: 0, chords: 0, melody: 0 };
-    const reportStatus = (prefix = "Loading") => {
-      const parts = STEMS.map(s => `${s} ${loadedCounts[s]}/${totals[s]}`);
-      setStatus(`${prefix}: ${parts.join(", ")}`);
-    };
-
+  async function loadPack(packName, request){
     const packPath = (p) => `packs/${packName}/${p}`;
-    const fxPath = (p) => `fx/${p}`;
-    const manifestUrl = packPath("manifest.json");
+    setStatus("Loading…");
+    const manifest = await fetchJson(packPath("manifest.json"));
+    if (request !== loadId) return;
+    if (!manifest.drums?.length) throw new Error("Missing drums in " + packName);
 
-    setStatus("Loading manifest...");
-    manifest = await fetchJson(manifestUrl);
-
-    for (const s of STEMS) {
-      const arr = Array.isArray(manifest[s]) ? manifest[s] : [];
-      stemFiles[s] = arr;
-      totals[s] = arr.length;
-    }
-
-    if (stemFiles.drums.length === 0) {
-      throw new Error(`Manifest has no "drums" entries: ${manifestUrl}`);
-    }
-
-    setStatus("Loading stem buffers...");
-
-    const coreLoads = STEMS.map(async (s) => {
-      const files = stemFiles[s];
-      stemBuffers[s] = [];
-      if (!files || files.length === 0) return;
-      const buf = await loadBuffer(packPath(files[0]));
-      stemBuffers[s].push(buf);
-      loadedCounts[s] = 1;
-      reportStatus();
-    });
-
-    await Promise.all(coreLoads);
-
-    loopDur = stemBuffers.drums[0].duration;
-
-    // FX (fixed filenames)
-    fxBuffers.rain  = await loadBuffer(fxPath("rain.mp3"));
-    fxBuffers.conv  = await loadBuffer(fxPath("cafe_chatter.mp3"));
-    fxBuffers.vinyl = await loadBuffer(fxPath("vinyl_noise.mp3"));
-
-    arrangement = {
-      drums: stemBuffers.drums.length > 0,
-      bass: stemBuffers.bass.length > 0,
-      chords: stemBuffers.chords.length > 0,
-      melody: stemBuffers.melody.length > 0
-    };
-
-    reportStatus("Core ready");
-
+    const buffers = {};
     const remainingTasks = [];
-    for (const s of STEMS) {
-      const files = stemFiles[s] || [];
-      for (let i = 1; i < files.length; i++) {
-        remainingTasks.push({ stem: s, file: files[i] });
-      }
-    }
+    const loadStem = async (file, stem) => prepareStem(await loadBuffer(packPath(file)), packName, stem, file);
+    await Promise.all(STEMS.map(async (s) => {
+      const files = manifest[s] || [];
+      buffers[s] = files.length ? [await loadStem(files[0], s)] : [];
+      for (const file of files.slice(1)) remainingTasks.push({ stem: s, file });
+    }));
+    if (request !== loadId) return;
 
-    let taskIndex = 0;
-    const concurrency = Math.min(3, remainingTasks.length || 0);
+    stemBuffers = buffers;
+    // Anchor the grid to decoded sample frames, including browser resampling.
+    loopDur = buffers.drums[0].buffer.duration;
+    arrangement = Object.fromEntries(STEMS.map(s => [s, existsStem(s)]));
 
     const worker = async () => {
-      while (taskIndex < remainingTasks.length) {
-        const current = remainingTasks[taskIndex++];
+      while (request === loadId && remainingTasks.length) {
+        const { stem, file } = remainingTasks.shift();
         try {
-          const buf = await loadBuffer(packPath(current.file));
-          stemBuffers[current.stem].push(buf);
-          loadedCounts[current.stem]++;
-          reportStatus();
+          const variant = await loadStem(file, stem);
+          if (request === loadId) buffers[stem].push(variant);
         } catch (err) {
-          console.warn("Failed to load", current.file, err);
+          console.warn("Skipping", file, err);
         }
       }
     };
-
-    if (remainingTasks.length > 0) {
-      Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker)).then(() => {
-        const counts = STEMS.map(s => `${s}:${stemBuffers[s].length}`).join(", ");
-        const sourceLabel = assetBase === LOCAL_ASSET_BASE ? "local" : "CDN";
-        setStatus(`Loaded ${packName} (${sourceLabel}). Variants: ${counts}`);
-      });
-    } else {
-      const counts = STEMS.map(s => `${s}:${stemBuffers[s].length}`).join(", ");
-      const sourceLabel = assetBase === LOCAL_ASSET_BASE ? "local" : "CDN";
-      setStatus(`Loaded ${packName} (${sourceLabel}). Variants: ${counts}`);
-    }
+    for (let i = 0; i < 3; i++) worker();
   }
 
   function startAll(){
@@ -712,7 +705,7 @@
       if ((stemBuffers[s]?.length ?? 0) === 0) continue;
       const g = ac.createGain();
       g.gain.value = arrangement[s] ? 1 : 0;
-      g.connect(trackBus);
+      g.connect(s === "melody" || s === "chords" ? wobbleDelay : trackBus);
       stemChannelGain[s] = g;
     }
 
@@ -721,18 +714,11 @@
       if (!stemChannelGain[s]) continue;
       const n = stemBuffers[s]?.length ?? 0;
       const startIdx = n > 0 ? Math.floor(Math.random() * n) : 0;
-      startStem(s, startIdx, t0, 0.08);
+      startStem(s, startIdx, t0, 0.005);
     }
 
-    fxSources.rain  = makeLoopSource(fxBuffers.rain, fxRain, t0);
-    fxSources.conv  = makeLoopSource(fxBuffers.conv, fxConv, t0);
-    fxSources.vinyl = makeLoopSource(fxBuffers.vinyl, fxVinyl, t0);
-    Object.values(fxSources).forEach(src => src.start(t0));
-
-    connectWobbleToActive();
-
     isPlaying = true;
-    setStatus("Playing.");
+    setStatus("Playing");
 
     startArranger();
 
@@ -741,6 +727,13 @@
 
   function updateAudioFromUI(){
     if(!ac) return;
+
+    // Decode long ambience tracks only when they are first turned up.
+    if (isPlaying) {
+      if (+ui.vinylVol.value > 0) startFX("vinyl", "vinyl_noise.mp3", fxVinyl, loadId);
+      if (+ui.rainVol.value > 0) startFX("rain", "rain.mp3", fxRain, loadId);
+      if (+ui.convVol.value > 0) startFX("conv", "cafe_chatter.mp3", fxConv, loadId);
+    }
 
     trackBus.gain.setTargetAtTime(parseFloat(ui.trackVol.value), ac.currentTime, 0.03);
     fxRain.gain.setTargetAtTime(parseFloat(ui.rainVol.value), ac.currentTime, 0.03);
@@ -752,7 +745,7 @@
     filter.frequency.setTargetAtTime(freq, ac.currentTime, 0.05);
 
     const w = parseFloat(ui.wobble.value);
-    wobbleGain.gain.setTargetAtTime(w * 0.004, ac.currentTime, 0.05);
+    wobbleGain.gain.setTargetAtTime(w * 0.0025, ac.currentTime, 0.1);
   }
 
   // ===== Full Self-Dialing (FSD) =====
@@ -782,9 +775,7 @@
 
 
   function getBarDurationSec(){
-    // Our loops are typically 4 bars; treat a "bar" as loopDur/4.
-    if (loopDur && isFinite(loopDur) && loopDur > 0) return loopDur / 4;
-    return 2.0; // fallback
+    return loopDur / stemBuffers.drums[0].bars;
   }
 
   function setSliderValue(key, value){
@@ -895,6 +886,9 @@
   }
 
   function shuffleWithIntensity(v){
+    const when = nextLoopBoundaryTime();
+    if (when <= queuedUntil) return;
+    queuedUntil = when;
     const targets = pickStemsToChange(v);
     const offBase = { drums: 0.08, bass: 0.15, chords: 0.25, melody: 0.45 };
     const nextArrangement = { ...arrangement };
@@ -904,15 +898,18 @@
       nextArrangement[stem] = Math.random() > offProb;
     });
 
+    if (!nextArrangement.drums && !nextArrangement.bass) nextArrangement.drums = true;
+    if (nextArrangement.bass !== arrangement.bass) {
+      stemActive.melody?.shelf?.gain.setTargetAtTime(nextArrangement.bass ? -15 : 0, when, 0.015);
+    }
     arrangement = nextArrangement;
 
     for (const s of STEMS) {
       if (!stemChannelGain[s]) continue;
       const active = arrangement[s];
-      stemChannelGain[s].gain.setTargetAtTime(active ? 1 : 0, ac.currentTime, 0.08);
+      stemChannelGain[s].gain.setTargetAtTime(active ? 1 : 0, when, 0.005);
     }
 
-    const when = nextLoopBoundaryTime();
     const variantChance = Math.min(1, 0.45 + v * 0.45);
     targets.forEach(s => {
       if (!stemChannelGain[s]) return;
@@ -920,30 +917,35 @@
 
       const nextIdx = pickDifferentVariantIndex(s);
       const curIdx = stemActive[s]?.variantIndex ?? 0;
-      if (nextIdx !== curIdx) startStem(s, nextIdx, when, 0.12);
+      if (nextIdx !== curIdx) startStem(s, nextIdx, when, 0.012);
     });
-
-    setTimeout(connectWobbleToActive, 150);
   }
 
   function shuffleNow(){
     if(!isPlaying) return;
     const v = Math.max(parseFloat(ui.variety.value), SHUFFLE_INTENSITY);
     shuffleWithIntensity(v);
-    setStatus(`Shuffle: strong mask+variation (${v.toFixed(2)}) queued.`);
+    setStatus("Shuffle queued");
+    const request = loadId;
+    setTimeout(() => {
+      if (request === loadId && statusEl.textContent === "Shuffle queued") setStatus("Playing");
+    }, Math.max(0, queuedUntil - ac.currentTime) * 1000);
   }
 
   function startArranger(){
     stopArranger();
     if (!loopDur || !isFinite(loopDur) || loopDur <= 0) return;
 
-    const intervalMs = loopDur * barsPerCheck * 1000;
-    arrangerTimer = setInterval(arrangerTick, intervalMs);
+    // Preserve the gentle pace of one automatic change per four drum loops.
+    const interval = 4 * loopDur;
+    const elapsed = ac.currentTime - playStartTime;
+    const next = Math.max(1, Math.ceil((elapsed + 0.6) / interval)) * interval;
+    arrangerTimer = setTimeout(arrangerTick, Math.max(0, (next - elapsed - 0.5) * 1000));
   }
 
   function stopArranger(){
     if(arrangerTimer){
-      clearInterval(arrangerTimer);
+      clearTimeout(arrangerTimer);
       arrangerTimer = null;
     }
   }
@@ -952,10 +954,8 @@
     if(!isPlaying) return;
 
     const v = parseFloat(ui.variety.value);
-    if (!(v > 0)) return;
-
-    shuffleWithIntensity(v);
-    setStatus(`Variety: evolution tick (${v.toFixed(2)}) queued.`);
+    if (v > 0) shuffleWithIntensity(v);
+    startArranger();
   }
 
   ["trackVol","rainVol","convVol","vinylVol","muffle","wobble","variety"].forEach(k => {
@@ -976,21 +976,12 @@
     setFsdUI(false);
   }
 
-  ui.play.addEventListener("click", async () => {
-    try{
-      await ensureAudio();
-      if(ac.state === "suspended") await ac.resume();
-      await loadPack(currentPack);
-      startAll();
-      updateAudioFromUI();
-    }catch(err){
-      setStatus("Error: " + err.message);
-      console.error(err);
-    }
+  ui.play.addEventListener("click", () => {
+    if (!isPlaying) handlePackSelect(currentPack);
   });
 
-  ui.pause.addEventListener("click", async () => {
-    if(!ac) return;
+  ui.pause.addEventListener("click", () => {
+    ++loadId;
     stopArranger();
     stopAll();
     setStatus("Stopped.");
@@ -998,17 +989,29 @@
 
   ui.shuffle.addEventListener("click", shuffleNow);
 
-  // Scenes (animated placeholders)
+  // Scenes
   const sceneCanvas = $("scene");
   const sctx = sceneCanvas.getContext("2d");
 
   function resizeCanvasToCSS(c){
     const r = c.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    c.width = Math.floor(r.width * dpr);
-    c.height = Math.floor(r.height * dpr);
+    const width = Math.round(r.width * dpr), height = Math.round(r.height * dpr);
+    if (c.width !== width || c.height !== height) {
+      c.width = width;
+      c.height = height;
+    }
   }
-  window.addEventListener("resize", () => resizeCanvasToCSS(sceneCanvas));
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let motionPaused = reducedMotion.matches;
+  const resizeObserver = new ResizeObserver(entries => {
+    for (const entry of entries) resizeCanvasToCSS(entry.target);
+  });
+  resizeObserver.observe(sceneCanvas);
+  window.addEventListener("resize", () => {
+    resizeCanvasToCSS(sceneCanvas);
+    resizeCanvasToCSS(waveCanvas);
+  });
   let sceneMode = "loaf";
 
   function setScene(mode){
@@ -1025,7 +1028,8 @@
         sceneVideo.load();
       }
       sceneVideo.style.display = "block";
-      sceneVideo.play().catch(() => {});
+      if (motionPaused) sceneVideo.pause();
+      else sceneVideo.play().catch(() => {});
     } else {
       sceneVideo.pause();
       sceneVideo.removeAttribute("src");
@@ -1040,19 +1044,120 @@
 
   setScene(sceneMode);
 
-  let t = 0;
-  function drawScene(){
-    resizeCanvasToCSS(sceneCanvas);
-    const w = sceneCanvas.width, h = sceneCanvas.height;
-    t += 0.016;
+  // Positions are in the original videos' 720 x 544 coordinate space.
+  function drawSceneDetails(t){
+    sctx.save();
+    sctx.scale(sceneCanvas.width / 720, sceneCanvas.height / 544);
+    if (sceneMode === "loaf") {
+      sctx.fillStyle = "#fff4bb";
+      for (let i = 0; i < 42; i++) {
+        const phase = (t * 0.45 + i * 0.618) % 1;
+        const x = 185 + (i * 137 % 493) + 5 * phase;
+        const y = 370 + (i * 47 % 115);
+        if (Math.abs(x - 472) < 204 && y < 458) continue;
+        const sparkle = Math.sin(phase * Math.PI) ** 6;
+        sctx.globalAlpha = 0.85 * sparkle;
+        sctx.fillRect(Math.round(x), y, 2 + 12 * sparkle, 2);
+      }
+    } else if (sceneMode === "hello") {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 1.5);
+      const glow = sctx.createRadialGradient(293,320,0,293,320,76);
+      glow.addColorStop(0, "rgba(99,255,151," + (0.14 + 0.14 * pulse) + ")");
+      glow.addColorStop(1, "rgba(99,255,151,0)");
+      sctx.fillStyle = glow;
+      sctx.fillRect(217,244,152,152);
+      sctx.fillStyle = "rgba(177,255,196,.46)";
+      sctx.fillRect(274, 303 + Math.floor(t * 16 % 35), 40, 2);
+    } else if (sceneMode === "undersea") {
+      sctx.strokeStyle = "#bcecff";
+      for (let i = 0; i < 20; i++) {
+        const phase = (i * 0.617 + t * (0.065 + 0.007 * (i % 5))) % 1;
+        const x = 352 + (i * 31 % 108) + Math.sin(t + i) * 6;
+        const y = 297 - 212 * phase;
+        sctx.globalAlpha = 0.55 * Math.sin(Math.PI * phase);
+        sctx.beginPath();
+        sctx.arc(x, y, (1 + i % 3) * (0.6 + phase), 0, 2 * Math.PI);
+        sctx.stroke();
+      }
+    }
+    sctx.restore();
+  }
 
+  function drawGlitch(t, amount){
+    const w = sceneVideo.videoWidth, h = sceneVideo.videoHeight;
+    if (!w || !h) return;
+    const strength = amount * amount;
+    const tick = Math.floor(t * 3);
+    const noise = i => {
+      const n = Math.sin(i * 78.233 + 9.71) * 43758.5453;
+      return n - Math.floor(n);
+    };
+    sctx.save();
+    sctx.scale(sceneCanvas.width / w, sceneCanvas.height / h);
+    sctx.imageSmoothingEnabled = false;
+
+    // A travelling bend in the signal, strongest in the middle of the band.
+    const center = ((t * 0.126 + 0.45) % 1) * (h + 160) - 80;
+    const bend = strength * (18 + 24 * Math.sin(t * 3.1));
+    for (let i = -32; i <= 32; i++){
+      const y = Math.floor(center + i * 2);
+      if (y < 0 || y + 2 > h) continue;
+      const dx = Math.round(bend * Math.cos(i * Math.PI / 64) ** 4 + strength * (noise(i + tick) - 0.5) * 7);
+      if (dx) sctx.drawImage(sceneVideo, 0, y, w, 2, dx, y, w, 2);
+    }
+
+    // Hold each damaged group of blocks for several frames.
+    sctx.globalAlpha = amount * 0.88;
+    for (let i = 0; i < Math.floor(strength * 8); i++){
+      const seed = tick * 83 + i * 17;
+      const x = Math.floor(noise(seed) * (w - 144) / 16) * 16;
+      const y = Math.floor(noise(seed + 1) * (h - 32) / 16) * 16;
+      const size = noise(seed + 2) < 0.7 ? 8 : 16;
+      const dx = Math.round((noise(seed + 3) - 0.5) * 115 * amount);
+      for (let j = 0; j < 8; j++){
+        const left = x + j * size;
+        sctx.drawImage(sceneVideo, left, y, 2, 2, left + dx, y, size, size);
+      }
+      sctx.drawImage(sceneVideo, 0, y + size, w, 3, -dx, y + size, w, 3);
+    }
+
+    const leak = sctx.createRadialGradient(0, h * (0.5 + 0.28 * Math.sin(t * 0.74)), 0, 0, h / 2, w * 0.55);
+    leak.addColorStop(0, "#ffb66e");
+    leak.addColorStop(0.38, "#ff385c99");
+    leak.addColorStop(1, "#ec106500");
+    sctx.globalCompositeOperation = "screen";
+    sctx.globalAlpha = amount * (0.53 + 0.19 * Math.sin(t * 1.65));
+    sctx.fillStyle = leak;
+    sctx.fillRect(0, 0, w, h);
+
+    // Fixed defects stay in the same place as the picture moves.
+    sctx.globalCompositeOperation = "source-over";
+    sctx.globalAlpha = Math.sqrt(amount);
+    const colors = ["#050509", "#ff3769", "#48fff4", "#050509", "#b5ff56"];
+    for (let i = 0; i < Math.ceil(amount * 76); i++){
+      sctx.fillStyle = colors[i % colors.length];
+      sctx.fillRect(Math.floor(noise(i) * w), Math.floor(noise(i + 119) * h), 2, 2);
+    }
+    sctx.restore();
+  }
+
+  let lastFrame = -Infinity;
+  function drawScene(now){
+    requestAnimationFrame(drawScene);
+    if (now - lastFrame < 32) return;
+    lastFrame = now;
+    if (motionPaused !== reducedMotion.matches) {
+      motionPaused = reducedMotion.matches;
+      setScene(sceneMode);
+    }
+    const t = motionPaused ? 0 : now / 1000;
+    const w = sceneCanvas.width, h = sceneCanvas.height;
+    if (!w || !h) return;
     const glow = parseFloat(ui.glow.value);
     const vign = parseFloat(ui.vignette.value);
-    const rainAmt = parseFloat(ui.rainVol.value);
-    const rainOverlay = parseFloat(ui.rainOverlay.value || 1);
-    const ripple = parseFloat(ui.ripple.value || 1);
+    const glitch = Number(ui.glitch.value);
 
-    const hasVideo = !!sceneVideo?.src;
+    const hasVideo = sceneVideo.readyState >= 2 && !sceneVideo.error;
 
     sctx.clearRect(0,0,w,h);
 
@@ -1068,34 +1173,20 @@
       sctx.globalAlpha = 1;
     }
 
-    const drops = Math.floor(120 * (0.2 + rainAmt));
-    sctx.strokeStyle = `rgba(200,240,255,${0.22 * rainOverlay})`;
-    sctx.lineWidth = 1;
-    if (rainOverlay > 0) {
-      for(let i=0;i<drops;i++){
-        const x = (Math.sin(i*12.31 + t*0.6) * 0.5 + 0.5) * w;
-        const y = ((i*97 + t*260) % (h+200)) - 200;
-        const len = 30 + rainAmt*50;
-        sctx.beginPath();
-        sctx.moveTo(x,y);
-        sctx.lineTo(x+8,y+len);
-        sctx.stroke();
-      }
+    if (hasVideo && !motionPaused) drawSceneDetails(t);
+    if (glow > 0 && hasVideo) {
+      sctx.save();
+      sctx.globalCompositeOperation = "screen";
+      sctx.globalAlpha = glow * 0.55;
+      sctx.filter = "blur(10px)";
+      sctx.drawImage(sceneVideo, 0, 0, w, h);
+      sctx.restore();
     }
 
-    if(ripple > 0){
-      const rippleAlpha = 0.12 * ripple;
-      sctx.fillStyle = `rgba(200,240,255,${rippleAlpha})`;
-      for(let i=0;i<8;i++){
-        const x = (w * ((i*0.13 + t*0.03) % 1));
-        const y = h*0.35 + Math.sin(t*0.7 + i)*h*0.12;
-        sctx.beginPath();
-        sctx.ellipse(x,y, 14, 6, 0, 0, Math.PI*2);
-        sctx.fill();
-      }
-    }
+    if (glitch > 0 && hasVideo) drawGlitch(t, glitch);
 
     const vignetteAlpha = hasVideo ? (0.6 * vign) : (0.2 + 0.5 * vign);
+    if (!vignetteAlpha) return;
     sctx.globalAlpha = vignetteAlpha;
     const grd = sctx.createRadialGradient(w*0.5,h*0.5, Math.min(w,h)*0.25, w*0.5,h*0.5, Math.max(w,h)*0.65);
     grd.addColorStop(0, "rgba(0,0,0,0)");
@@ -1103,21 +1194,24 @@
     sctx.fillStyle = grd;
     sctx.fillRect(0,0,w,h);
     sctx.globalAlpha = 1;
-
-    requestAnimationFrame(drawScene);
   }
   requestAnimationFrame(drawScene);
 
   // Waveform
   const waveCanvas = $("wave");
   const wctx = waveCanvas.getContext("2d");
-  function drawWave(){
+  resizeObserver.observe(waveCanvas);
+  let lastWave = -Infinity;
+  function drawWave(now){
+    requestAnimationFrame(drawWave);
+    if (now - lastWave < (isPlaying ? 16 : 32)) return;
+    lastWave = now;
     const w = waveCanvas.width, h = waveCanvas.height;
     wctx.clearRect(0,0,w,h);
     wctx.fillStyle = "rgba(103,217,255,0.12)";
     wctx.fillRect(0,0,w,h);
 
-    if(analyser && data){
+    if(isPlaying && analyser && data){
       analyser.getByteTimeDomainData(data);
       wctx.strokeStyle = "rgba(207,232,255,0.75)";
       wctx.lineWidth = 2;
@@ -1131,23 +1225,26 @@
       }
       wctx.stroke();
     }else{
-      wctx.strokeStyle = "rgba(207,232,255,0.35)";
-      wctx.beginPath();
-      wctx.moveTo(0,h/2);
-      wctx.lineTo(w,h/2);
-      wctx.stroke();
+      const t = motionPaused ? 0 : now / 1000;
+      wctx.lineWidth = window.devicePixelRatio || 1;
+      for (let j = 0; j < 3; j++) {
+        wctx.strokeStyle = ["#71dcff99","#b49afa88","#78ffce66"][j];
+        wctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const u = i / 240;
+          const wave = Math.sin(u * 17 + t * (0.6 + j * 0.2) + j) * Math.sin(u * 5 - t * 0.4);
+          wctx.lineTo(u * w, h * (0.5 + 0.24 * Math.sin(u * Math.PI) * wave));
+        }
+        wctx.stroke();
+      }
     }
-
-    requestAnimationFrame(drawWave);
   }
   requestAnimationFrame(drawWave);
 </script>
 <script>
   // Register service worker for caching.
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").then(() => {
-      setStatus("Caching enabled.");
-    }).catch((err) => {
+    navigator.serviceWorker.register("sw.js").catch((err) => {
       console.warn("SW registration failed", err);
     });
   }
